@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Smartphone Manager</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script th:src="@{/index.js}"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
+    <link rel="stylesheet" th:href="@{/index.css}">
+</head>
+<body>
+<form id="add-smartphone" onsubmit="addNewSmartPhone(event)">
+    <h1>Create New Smartphone</h1>
+    <label for="producer">Producer:</label>
+    <input type="text" id="producer" placeholder="e.g. Apple" required>
+    <label for="model">Model:</label>
+    <input type="text" id="model" placeholder="e.g. iPhone 15" required>
+    <label for="price">Price:</label>
+    <input type="number" id="price" placeholder="e.g. 999" required>
+    <input type="submit" value="Add">
+</form>
+<!-- Form cập nhật điện thoại -->
+<form id="update-smartphone" onsubmit="updateSmartPhone(event)" style="display: none;">
+    <h1>Update Smartphone</h1>
+    <input type="hidden" id="update-id">
+    <label for="update-producer">Producer:</label>
+    <input type="text" id="update-producer" required>
+    <label for="update-model">Model:</label>
+    <input type="text" id="update-model" required>
+    <label for="update-price">Price:</label>
+    <input type="number" id="update-price" min="0" step="0.01" required>
+    <input type="submit" value="Update">
+    <button type="button" onclick="successHandler()">Cancel</button>
+</form>
+<h1 id="title">📱 List of Smartphones</h1>
+<div id="div-btn">
+    <button onclick="successHandler()" id="display">📋 Display List</button>
+    <button onclick="displayFormCreate()" id="display-create">➕ Create New</button>
+</div>
+<div id="smartphoneList"></div>
+</body>
+</html>
