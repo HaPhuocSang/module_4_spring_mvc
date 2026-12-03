@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sidebar</title>
+</head>
+<body>
+<aside th:fragment="sidebar" class="sidebar" id="sidebar">
+    <div class="sidebar-heading" th:text="#{sidebar.menu}">MENU</div>
+    <a th:href="@{/}" class="sidebar-link" th:classappend="${currentPage == 'index'} ? ' active' : ''">
+        <span class="sidebar-icon">▦</span>
+        <span th:text="#{sidebar.customer}">Customer Management</span>
+    </a>
+    <a th:href="@{/add}" class="sidebar-link" th:classappend="${currentPage == 'add'} ? ' active' : ''">
+        <span class="sidebar-icon">＋</span>
+        <span th:text="#{sidebar.add}">Add Customer</span>
+    </a>
+    <div class="sidebar-bottom">
+        <div class="admin-card">
+            <div class="avatar">AD</div>
+            <div>
+                <strong th:text="#{header.admin}">Administrator</strong>
+                <small>System Manager</small>
+            </div>
+        </div>
+    </div>
+</aside>
+</body>
+</html>

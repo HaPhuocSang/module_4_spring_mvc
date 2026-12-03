@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{customer.title}">Customer Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+<div class="app-container">
+    <div th:replace="~{layout/sidebar :: sidebar}"></div>
+    <main class="main-content">
+        <!-- Tiêu đề -->
+        <div class="page-heading">
+            <div>
+                <p class="breadcrumb">Dashboard / Customers</p>
+                <h1 th:text="#{customer.title}">Customer Management</h1>
+                <p class="page-description" th:text="#{customer.subtitle}">Manage and track customer information</p>
+            </div>
+            <a th:href="@{/add}" class="btn btn-primary">＋ <span th:text="#{common.add}">Add New</span></a>
+        </div>
+
+        <!-- Thông báo thành công -->
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Thống kê -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">♙</div>
+                <div>
+                    <p th:text="#{customer.total}">Total Customers</p>
+                    <h2 th:text="${customers.totalElements}">0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">▤</div>
+                <div>
+                    <p th:text="#{customer.currentPage}">Current Page</p>
+                    <h2 th:text="${page + 1}">1</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">☰</div>
+                <div>
+                    <p th:text="#{customer.perPage}">Customers Per Page</p>
+                    <h2 th:text="${customers.numberOfElements}">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách -->
+        <section class="content-card">
+            <div class="content-card-header">
+                <div>
+                    <h2 th:text="#{customer.list}">Customer List</h2>
+                </div>
+                <form th:action="@{/search}" method="get" class="search-form">
+                    <input type="text" name="keyword" th:value="${keyword}" th:placeholder="#{customer.searchPlaceholder}">
+                    <button type="submit" class="btn btn-search" th:text="#{common.search}">Search</button>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th th:text="#{customer.fullName}">Full Name</th>
+                        <th th:text="#{customer.email}">Email</th>
+                        <th th:text="#{customer.phoneNumber}">Phone Number</th>
+                        <th th:text="#{customer.address}">Address</th>
+                        <th th:text="#{customer.dateOfBirth}">Date of Birth</th>
+                        <th th:text="#{common.actions}">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="customer, var : ${customers.content}">
+                        <td th:text="${page * size + var.count}">1</td>
+                        <td>
+                            <div class="customer-name">
+                                <div class="customer-avatar" th:text="${#strings.substring(customer.fullName, 0, 1)}">A</div>
+                                <strong th:text="${customer.fullName}">Customer Name</strong>
+                            </div>
+                        </td>
+                        <td th:text="${customer.email}">email@gmail.com</td>
+                        <td th:text="${customer.phoneNumber}">0123456789</td>
+                        <td class="address-cell" th:text="${customer.address}">Da Nang</td>
+                        <td th:text="${customer.dateOfBirth != null ? #temporals.format(customer.dateOfBirth, 'dd/MM/yyyy') : ''}">01/01/2000</td>
+                        <td>
+                            <div class="action-buttons">
+                                <!-- Nút sửa -->
+                                <a th:href="@{/{id}/update(id=${customer.id})}" class="btn-icon btn-edit" th:title="#{common.edit}">✎</a>
+                                <!-- Nút mở modal xóa -->
+                                <button type="button" class="btn-icon btn-delete" th:title="#{common.delete}" th:attr="data-delete-url=@{/{id}/delete(id=${customer.id})}, data-customer-name=${customer.fullName}" onclick="openDeleteModal(this)">×</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${customers.isEmpty()}">
+                        <td colspan="7" class="empty-message" th:text="#{customer.empty}">No customers found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Phân trang -->
+            <div class="pagination-container" th:if="${customers.totalPages > 0}">
+                <div class="pagination-info">
+                    <span th:text="#{customer.showing}">Showing</span>
+                    <strong th:text="${customers.numberOfElements}">6</strong>
+                    <span th:text="#{customer.of}">of</span>
+                    <strong th:text="${customers.totalElements}">20</strong>
+                </div>
+                <div class="pagination">
+                    <a th:if="${customers.hasPrevious() and keyword != null and !keyword.isEmpty()}" th:href="@{/search(page=${page - 1},size=${size},keyword=${keyword})}" class="page-link" th:text="#{common.previous}">Previous</a>
+                    <a th:if="${customers.hasPrevious() and (keyword == null or keyword.isEmpty())}" th:href="@{/(page=${page - 1},size=${size})}" class="page-link" th:text="#{common.previous}">Previous</a>
+                    <th:block th:each="i : ${#numbers.sequence(0, customers.totalPages - 1)}">
+                        <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/search(page=${i},size=${size},keyword=${keyword})}" th:text="${i + 1}" th:classappend="${i == page} ? ' current' : ''" class="page-link"></a>
+                        <a th:if="${keyword == null or keyword.isEmpty()}" th:href="@{/(page=${i},size=${size})}" th:text="${i + 1}" th:classappend="${i == page} ? ' current' : ''" class="page-link"></a>
+                    </th:block>
+                    <a th:if="${customers.hasNext() and keyword != null and !keyword.isEmpty()}" th:href="@{/search(page=${page + 1},size=${size},keyword=${keyword})}" class="page-link" th:text="#{common.next}">Next</a>
+                    <a th:if="${customers.hasNext() and (keyword == null or keyword.isEmpty())}" th:href="@{/(page=${page + 1},size=${size})}" class="page-link" th:text="#{common.next}">Next</a>
+                </div>
+            </div>
+        </section>
+        <div th:replace="~{layout/footer :: footer}"></div>
+    </main>
+</div>
+
+<!-- MODAL XÁC NHẬN XÓA -->
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-icon">!</div>
+        <h2 th:text="#{customer.deleteTitle}">Confirm Customer Deletion</h2>
+        <p th:text="#{customer.deleteMessage}">Are you sure you want to delete this customer?</p>
+        <p class="modal-warning" th:text="#{customer.deleteWarning}">This action cannot be undone.</p>
+        <h3 id="deleteCustomerName"></h3>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-light" onclick="closeDeleteModal()" th:text="#{common.cancel}">Cancel</button>
+            <form id="deleteForm" method="post">
+                <button type="submit" class="btn btn-danger" th:text="#{common.confirm}">Confirm</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("show");
+    }
+    function openDeleteModal(button) {
+        const modal = document.getElementById("deleteModal");
+        const deleteForm = document.getElementById("deleteForm");
+        const customerName = document.getElementById("deleteCustomerName");
+        deleteForm.action = button.dataset.deleteUrl;
+        customerName.textContent = button.dataset.customerName;
+        modal.classList.add("show");
+    }
+    function closeDeleteModal() {
+        document.getElementById("deleteModal").classList.remove("show");
+    }
+    // Nhấn ra ngoài modal để đóng
+    document.getElementById("deleteModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            closeDeleteModal();
+        }
+    });
+</script>
+</body>
+</html>

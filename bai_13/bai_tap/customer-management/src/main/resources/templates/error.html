@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{error.title}">Error</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+<div class="error-page">
+    <div class="error-card">
+        <div class="error-icon">!</div>
+        <h1 th:text="#{error.heading}">Something went wrong</h1>
+        <p th:text="${errorMessage}">An unexpected error occurred.</p>
+        <div class="error-actions">
+            <button type="button" class="btn btn-light" onclick="history.back()" th:text="#{error.back}">Go Back</button>
+            <a th:href="@{/}" class="btn btn-primary" th:text="#{error.home}">Back to Home</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{customer.updateTitle}">Update Customer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{layout/header :: header}"></div>
+<div class="app-container">
+    <div th:replace="~{layout/sidebar :: sidebar}"></div>
+    <main class="main-content">
+        <div class="page-heading">
+            <div>
+                <p class="breadcrumb">Dashboard / Customers / Update</p>
+                <h1 th:text="#{customer.updateTitle}">Update Customer</h1>
+                <p class="page-description" th:text="#{customer.updateSubtitle}">Edit customer information</p>
+            </div>
+        </div>
+        <section class="content-card form-card">
+            <div class="content-card-header">
+                <div>
+                    <h2 th:text="#{customer.updateTitle}">Update Customer</h2>
+                </div>
+            </div>
+            <form th:action="@{/update}" th:object="${customer}" method="post" class="customer-form">
+                <input type="hidden" th:field="*{id}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label th:text="#{customer.fullName}">Full Name</label>
+                        <input type="text" th:field="*{fullName}">
+                        <small class="error-text" th:errors="*{fullName}"></small>
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{customer.email}">Email</label>
+                        <input type="email" th:field="*{email}">
+                        <small class="error-text" th:errors="*{email}"></small>
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{customer.phoneNumber}">Phone Number</label>
+                        <input type="text" th:field="*{phoneNumber}">
+                        <small class="error-text" th:errors="*{phoneNumber}"></small>
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{customer.dateOfBirth}">Date of Birth</label>
+                        <input type="datetime-local" th:field="*{dateOfBirth}">
+                        <small class="error-text" th:errors="*{dateOfBirth}"></small>
+                    </div>
+                    <div class="form-group full-width">
+                        <label th:text="#{customer.address}">Address</label>
+                        <textarea th:field="*{address}" rows="4"></textarea>
+                        <small class="error-text" th:errors="*{address}"></small>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <a th:href="@{/}" class="btn btn-light" th:text="#{common.cancel}">Cancel</a>
+                    <button type="submit" class="btn btn-primary" th:text="#{common.save}">Save Changes</button>
+                </div>
+            </form>
+        </section>
+        <div th:replace="~{layout/footer :: footer}"></div>
+    </main>
+</div>
+<script>
+    function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("show");
+    }
+</script>
+</body>
+</html>
