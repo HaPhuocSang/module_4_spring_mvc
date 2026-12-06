@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('403 - Không có quyền truy cập')}">
+    <title>403 - Forbidden</title>
+</head>
+<body>
+<header th:replace="~{layout/layout :: header}"></header>
+<main class="error-page">
+    <div class="error-content">
+        <div class="error-illustration">
+            <span class="error-number">4</span>
+            <div class="error-icon error-icon-403">
+                <span>!</span>
+            </div>
+            <span class="error-number">3</span>
+        </div>
+        <p class="error-label">403 - ACCESS FORBIDDEN</p>
+        <h1>Bạn không có quyền truy cập!</h1>
+        <p class="error-description">Rất tiếc! Tài khoản của bạn không có đủ quyền để truy cập trang này. Vui lòng liên hệ quản trị viên nếu bạn cho rằng đây là nhầm lẫn.</p>
+        <div class="error-actions">
+            <a th:href="@{/}" class="btn btn-primary">
+                <span>⌂</span> Về trang chủ
+            </a>
+            <button type="button" class="btn btn-light" onclick="window.history.back()">Quay lại</button>
+        </div>
+        <div class="error-help">
+            <span>🔒</span>
+            Trang này chỉ dành cho người dùng có quyền truy cập phù hợp.
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BlogSpace - Bài viết</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{layout/layout :: header}"></header>
+<main class="container page">
+    <section class="hero">
+        <div>
+            <span class="eyebrow">BLOG & KNOWLEDGE</span>
+            <h1>Góc chia sẻ <span>kiến thức</span></h1>
+            <p>Khám phá những bài viết thú vị và chia sẻ góc nhìn của bạn.</p>
+        </div>
+        <div class="hero-art">✦</div>
+    </section>
+    <div th:if="${message}" class="alert" th:text="${message}"></div>
+    <section class="toolbar">
+        <form id="searchForm" class="search-form">
+            <input type="text" id="keyword" th:value="${keyword}" placeholder="Tìm kiếm bài viết..." autocomplete="off">
+            <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+        </form>
+        <div class="filters">
+            <form method="get" th:action="${categoryId != null ? categoryId + '/category/' : (keyword != null and !keyword.isEmpty() ? '/search' : '/')}">
+                <input th:if="${keyword != null and !keyword.isEmpty()}" type="hidden" name="keyword" th:value="${keyword}">
+                <select name="direction" onchange="this.form.submit()">
+                    <option value="desc" th:selected="${direction == 'desc'}">Mới nhất</option>
+                    <option value="asc" th:selected="${direction == 'asc'}">Cũ nhất</option>
+                </select>
+                <select name="size" onchange="this.form.submit()">
+                    <option value="6" th:selected="${size == 6}">6 bài / trang</option>
+                    <option value="9" th:selected="${size == 9}">9 bài / trang</option>
+                    <option value="12" th:selected="${size == 12}">12 bài / trang</option>
+                </select>
+            </form>
+        </div>
+    </section>
+    <section class="category-strip">
+        <a th:href="@{/}" th:classappend="${categoryId == null ? ' active' : ''}">Tất cả</a>
+        <a th:each="category : ${categories}" th:href="@{/{id}/category(id=${category.id})}" th:text="${category.name}" th:classappend="${categoryId != null and categoryId == category.id ? ' active' : ''}"></a>
+    </section>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">KHÁM PHÁ</span>
+            <h2>Bài viết mới nhất</h2>
+        </div>
+        <span class="muted" id="blogCount" th:text="${blogs.totalElements + ' bài viết'}"></span>
+    </div>
+    <div th:style="${blogs.isEmpty() ? '' : 'display:none'}" class="empty-state" id="emptyState">
+        <div class="empty-icon">✎</div>
+        <h3>Chưa có bài viết nào</h3>
+        <p>Hãy thử từ khóa khác hoặc tạo bài viết đầu tiên.</p>
+        <a class="btn btn-primary" th:href="@{/create}" sec:authorize="isAuthenticated()">Tạo bài viết</a>
+    </div>
+    <section class="blog-grid" id="blogList" th:style="${blogs.isEmpty() ? 'display:none' : ''}" th:attr="data-api-url=@{/api/blogs}, data-base-url=@{/}">
+        <article class="blog-card" th:each="blog, stat : ${blogs.content}">
+            <div class="card-top">
+                <span class="card-number" th:text="${'#' + (stat.index + 1 + blogs.number * blogs.size)}"></span>
+                <span class="category-pill" th:text="${blog.categoryName}"></span>
+            </div>
+            <h3><a th:href="@{/{id}/detail(id=${blog.id})}" th:text="${blog.title}"></a></h3>
+            <p class="excerpt" th:text="${#strings.abbreviate(blog.content, 145)}"></p>
+            <div class="card-footer">
+                <span>◷<span th:text="${blog.createdAt != null ? #temporals.format(blog.createdAt, 'dd/MM/yyyy HH:mm'): 'Chưa cập nhật'}"></span></span>
+                <a th:href="@{/{id}/detail(id=${blog.id})}">Đọc tiếp →</a>
+            </div>
+            <div class="card-actions" sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/{id}/edit(id=${blog.id})}" >Chỉnh sửa</a>
+                <form th:id="'delete-blog-' + ${blog.id}" th:action="@{/delete}" method="post">
+                    <input type="hidden" name="id" th:value="${blog.id}">
+                    <button type="button" class="link-danger js-delete" th:attr="data-form='delete-blog-' + ${blog.id}, data-name=${blog.title}">Xóa</button>
+                </form>
+            </div>
+        </article>
+    </section>
+    <!-- Nút tải thêm -->
+    <div style="text-align: center; margin: 30px 0;">
+        <button id="loadMoreBtn" class="btn btn-primary" th:style="${blogs.last ? 'display:none' : ''}">Tải thêm</button>
+    </div>
+</main>
+<footer th:replace="~{layout/layout :: footer}"></footer>
+<div th:replace="~{layout/layout :: deleteModal}"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
